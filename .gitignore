@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Downloaded raw data (can be re-fetched via scripts/fetch-data)
+data/raw/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

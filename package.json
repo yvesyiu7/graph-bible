@@ -1,0 +1,33 @@
+{
+  "name": "graph-bible",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "data:fetch": "tsx scripts/fetch-data.ts",
+    "db:import": "tsx scripts/import-neo4j.ts",
+    "db:sync-zh": "tsx scripts/sync-zh.ts"
+  },
+  "dependencies": {
+    "cytoscape": "^3.30.0",
+    "dotenv": "^16.4.7",
+    "lucide-react": "^0.475.0",
+    "neo4j-driver": "^5.28.1",
+    "next": "^15.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/cytoscape": "^3.21.9",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tailwindcss": "^4.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
