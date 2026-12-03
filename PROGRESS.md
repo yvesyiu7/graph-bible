@@ -1,6 +1,8 @@
 # Graph Bible 進度
 
-快照日期：2026-12-04。版本 `0.1.0`。本機可讀經、搜尋、看圖譜；還沒有測試、部署設定檔，也還沒把資料裡所有關聯都接到畫面上。
+快照日期：2026-12-04。版本 `0.1.0`。程式已在 GitHub `main`（`a775636`）：https://github.com/yvesyiu7/graph-bible
+
+本機讀經與圖譜已用瀏覽器看過。網站還沒上線，也還沒有測試與部署設定檔。
 
 ## 現在能做的事
 
@@ -44,6 +46,18 @@
 - 人物約 362 筆、地點約 233 筆：同檔
 - 事件約 501 筆、群體 24 筆：`scripts/zh-events.ts`
 
+## 2026-12-04 已驗證
+
+Docker Desktop 的 `graph-bible-neo4j`（Neo4j 5 community）為 healthy。`/api/health` 回傳：
+
+| 書卷 | 經節 | 人物 | 地點 | 事件 |
+| --- | --- | --- | --- | --- |
+| 66 | 31,102 | 3,068 | 1,296 | 501 |
+
+`npm run dev` 曾開在 http://localhost:3000。創世記第 1 章為中英對照，作者顯示摩西，右側本章圖有 33 個節點。該開發伺服器後來已停止；Neo4j 容器不受影響。
+
+網站不是 Docker 容器。Docker 只跑資料庫。`.env` 沒有進 git。
+
 ## 做了一半
 
 - **本章圖是摘要，不是全圖。** 一章只取出現次數最高的 40 個實體。實體數 ≤ 15 才再拉 1 跳鄰居；鄰居查詢再 `LIMIT 120`。人多的章（家譜、使徒行傳）會被裁掉。
@@ -51,7 +65,7 @@
 - **詞典節點是孤立的。** `easton.json` 寫成 `Dictionary`，但 `personLookup` / `placeLookup` 沒有建成關係。畫面上的說明來自人物 `dictionaryText`、地點 `dictText`，而且是英文。
 - **經文內嵌標亮不完整。** 中文略過 `Event`（事件名通常不出現在經文裡）。`PeopleGroup` 不在章節查詢的 `MENTIONS|DESCRIBES` 裡，所以不會出現在節文標籤。英文只認 markdown 連結，純文字別名對不到。
 - **部分來源欄位沒進圖。** `siblings`、地點 `canonicalPlace` 有型別、沒有關係。`PARTNER_OF` 可能雙向各一條。
-- **部署只寫在 README。** 沒有 `railway.toml`、Dockerfile 或 CI。本機用 `docker-compose.yml` 的 Neo4j 5 community。
+- **還沒部署。** 程式已在 GitHub。目標是 Vercel（Next.js）加 Neo4j Aura 免費實例；匯入要在本機對 Aura 的 Bolt URI 跑 `npm run db:import`。Railway 上自架 Neo4j 需要約 1.5–2GB RAM，不作為免費方案。沒有 `railway.toml`、網站 Dockerfile 或 CI。
 - **`npm run lint` 還沒有設定。** `package.json` 有 `next lint`，專案裡沒有 ESLint 設定檔。沒有測試。
 
 ## 還沒做
@@ -64,7 +78,6 @@
 
 ## 建議的下一步
 
-1. 把搜尋改走全文索引，並確認中文分詞是否夠用。
-2. 把 Easton `personLookup` / `placeLookup` 接成關係，詳情改讀詞典節點。
-3. 本章圖改成分頁或「本章實體」與「1 跳」兩個視圖，避免 40／120 的硬上限悄悄少資料。
-4. 補一條匯入後的健康檢查（66 書、31102 節、抽樣中文非空），再考慮部署設定。
+1. 建立 Neo4j Aura 免費實例，本機把 `.env` 指過去並執行 `npm run db:import`。
+2. 用現有 GitHub repo 在 Vercel 部署，填入同一組 `NEO4J_URI` / `NEO4J_USER` / `NEO4J_PASSWORD` / `NEO4J_DATABASE`。Aura 要用 `neo4j+s://`。
+3. 上線後再處理：搜尋改走全文索引、Easton 詞典接到人物與地點、本章圖不要被 40／120 的上限悄悄截掉。
