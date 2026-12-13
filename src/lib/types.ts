@@ -1,4 +1,4 @@
-export type EntityKind = "Person" | "Place" | "Event" | "PeopleGroup";
+export type EntityKind = "Person" | "Place" | "Event" | "PeopleGroup" | "Concept" | "Lemma" | "Verse";
 
 export type LanguageMode = "bilingual" | "zh" | "en";
 
@@ -25,6 +25,15 @@ export interface EntityTag {
   slug?: string | null;
 }
 
+export interface VerseLemma {
+  id: string;
+  surface: string;
+  gloss: string | null;
+  language: string;
+  pos: string | null;
+  conceptId: string;
+}
+
 export interface VerseItem {
   id: string;
   osisRef: string;
@@ -34,6 +43,8 @@ export interface VerseItem {
   verseTextZhSimp: string;
   mdText: string;
   entities: EntityTag[];
+  topics: EntityTag[];
+  lemmas: VerseLemma[];
 }
 
 export interface GraphNodeData {
@@ -65,6 +76,7 @@ export interface ChapterResponse {
   writers: EntityTag[];
   verses: VerseItem[];
   graph: SubgraphPayload;
+  frequentLemmas: Array<VerseLemma & { count: number; conceptNameZh: string | null }>;
 }
 
 export interface EntityOccurrence {

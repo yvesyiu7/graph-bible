@@ -9,7 +9,10 @@
     "lint": "next lint",
     "data:fetch": "tsx scripts/fetch-data.ts",
     "db:import": "tsx scripts/import-neo4j.ts",
-    "db:sync-zh": "tsx scripts/sync-zh.ts"
+    "db:sync-zh": "tsx scripts/sync-zh.ts",
+    "db:sync-concepts": "tsx scripts/sync-concepts.ts",
+    "db:import-concepts": "tsx scripts/import-concepts.ts",
+    "db:import-crossrefs": "tsx scripts/import-crossrefs.ts"
   },
   "dependencies": {
     "cytoscape": "^3.30.0",

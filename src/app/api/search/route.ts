@@ -20,18 +20,22 @@ export async function GET(req: NextRequest) {
       slug: string | null;
     }>(
       `MATCH (n)
-       WHERE (n:Person OR n:Place OR n:Event OR n:PeopleGroup)
+       WHERE (n:Person OR n:Place OR n:Event OR n:PeopleGroup OR n:Concept OR n:Lemma)
          AND (
            toLower(coalesce(n.name, '')) CONTAINS $qLower
            OR toLower(coalesce(n.title, '')) CONTAINS $qLower
            OR coalesce(n.nameZh, '') CONTAINS $q
            OR toLower(coalesce(n.alsoCalled, '')) CONTAINS $qLower
+           OR toLower(coalesce(n.gloss, '')) CONTAINS $qLower
+           OR toLower(coalesce(n.surface, '')) CONTAINS $qLower
+           OR toLower(coalesce(n.strong, '')) = $qLower
          )
        RETURN n.id AS id,
               labels(n) AS labels,
-              coalesce(n.name, n.title, n.id) AS name,
+              coalesce(n.name, n.title, n.surface, n.id) AS name,
               n.nameZh AS nameZh,
-              n.slug AS slug
+              coalesce(n.slug, n.strong) AS slug
+       ORDER BY CASE WHEN n:Concept THEN 0 WHEN n:Lemma THEN 1 ELSE 2 END, name
        LIMIT 20`,
       { q, qLower }
     );

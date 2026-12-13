@@ -27,8 +27,10 @@ docker compose up -d
 ### 3. 匯入中英雙語聖經知識圖譜到 Neo4j
 ```bash
 npm run db:import
+npm run db:import-concepts
+npm run db:import-crossrefs
 ```
-*(完整匯入 31,102 節經文與全部人物/地點/事件關聯約需 1–2 分鐘。)*
+*(完整匯入 31,102 節經文與全部人物/地點/事件關聯約需 1–2 分鐘。概念與交叉引用是另外兩步。)*
 
 ### 4. 啟動 Web 應用
 ```bash

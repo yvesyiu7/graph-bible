@@ -47,6 +47,32 @@ export const ENTITY_META: Record<
     colorHex: "#7c3aed",
     borderHex: "#4c1d95",
   },
+  Concept: {
+    labelZh: "概念",
+    labelEn: "Concept",
+    badgeClass: "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100",
+    inlineClass:
+      "text-rose-700 bg-rose-50/90 border-b-2 border-rose-300 hover:bg-rose-100 hover:border-rose-500",
+    colorHex: "#e11d48",
+    borderHex: "#881337",
+  },
+  Lemma: {
+    labelZh: "詞條",
+    labelEn: "Lemma",
+    badgeClass: "bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100",
+    inlineClass:
+      "text-sky-800 bg-sky-50/90 border-b-2 border-sky-300 hover:bg-sky-100 hover:border-sky-500",
+    colorHex: "#0284c7",
+    borderHex: "#0c4a6e",
+  },
+  Verse: {
+    labelZh: "經節",
+    labelEn: "Verse",
+    badgeClass: "bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200",
+    inlineClass: "text-stone-700",
+    colorHex: "#78716c",
+    borderHex: "#44403c",
+  },
 };
 
 export function formatEntityName(
@@ -87,6 +113,11 @@ const RELATION_LABELS_EN: Record<string, string> = {
   PRECEDES: "precedes",
   MEMBER_OF: "member of",
   WROTE: "wrote",
+  USES: "uses",
+  REALIZES: "realizes",
+  CO_OCCURS: "co-occurs",
+  CONTRASTS: "contrasts",
+  CROSS_REF: "cross reference",
 };
 
 export function formatEdgeLabel(

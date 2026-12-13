@@ -67,4 +67,9 @@ export const RELATION_LABELS: Record<string, string> = {
   PRECEDES: "早於事件",
   MEMBER_OF: "屬於群體",
   WROTE: "著寫",
+  USES: "使用詞條",
+  REALIZES: "表達概念",
+  CO_OCCURS: "同現",
+  CONTRASTS: "對比",
+  CROSS_REF: "交叉引用",
 };

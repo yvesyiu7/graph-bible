@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runRead } from "@/lib/neo4j";
 import { getSubgraphForEntityIds, pickEntityKind } from "@/lib/graph-queries";
-import { BookInfo, EntityTag, VerseItem } from "@/lib/types";
+import { BookInfo, EntityTag, VerseItem, VerseLemma } from "@/lib/types";
 
 export async function GET(req: NextRequest) {
   const bookParam = req.nextUrl.searchParams.get("book") || "Gen";
@@ -121,8 +121,75 @@ export async function GET(req: NextRequest) {
         verseTextZhSimp: row.verseTextZhSimp,
         mdText: row.mdText,
         entities,
+        topics: [] as EntityTag[],
+        lemmas: [] as VerseLemma[],
       };
     });
+
+    const topicRows = await runRead<{
+      verseId: string;
+      conceptId: string;
+      conceptName: string;
+      conceptNameZh: string | null;
+      lemmaId: string;
+      surface: string;
+      gloss: string | null;
+      language: string;
+      pos: string | null;
+    }>(
+      `MATCH (v:Verse)-[:USES]->(l:Lemma)-[:REALIZES]->(c:Concept)
+       WHERE v.id IN $ids
+       RETURN v.id AS verseId,
+              c.id AS conceptId,
+              c.name AS conceptName,
+              c.nameZh AS conceptNameZh,
+              l.id AS lemmaId,
+              l.surface AS surface,
+              l.gloss AS gloss,
+              l.language AS language,
+              l.pos AS pos`,
+      { ids: verses.map((verse) => verse.id) }
+    );
+
+    const verseById = new Map(verses.map((verse) => [verse.id, verse]));
+    const lemmaCounts = new Map<string, VerseLemma & { count: number; conceptNameZh: string | null }>();
+    for (const row of topicRows) {
+      const verse = verseById.get(row.verseId);
+      if (!verse) continue;
+      if (!verse.topics.some((topic) => topic.id === row.conceptId)) {
+        verse.topics.push({
+          id: row.conceptId,
+          kind: "Concept",
+          name: row.conceptName,
+          nameZh: row.conceptNameZh,
+        });
+      }
+      if (!verse.lemmas.some((lemma) => lemma.id === row.lemmaId)) {
+        verse.lemmas.push({
+          id: row.lemmaId,
+          surface: row.surface,
+          gloss: row.gloss,
+          language: row.language,
+          pos: row.pos,
+          conceptId: row.conceptId,
+        });
+      }
+      const counted = lemmaCounts.get(row.lemmaId);
+      if (counted) counted.count += 1;
+      else {
+        lemmaCounts.set(row.lemmaId, {
+          id: row.lemmaId,
+          surface: row.surface,
+          gloss: row.gloss,
+          language: row.language,
+          pos: row.pos,
+          conceptId: row.conceptId,
+          conceptNameZh: row.conceptNameZh,
+          count: 1,
+        });
+      }
+    }
+    const frequentLemmas = Array.from(lemmaCounts.values()).sort((a, b) => b.count - a.count);
 
     // Build readable chapter-level graph (cap to top 40 mentioned entities in chapter)
     const topChapterEntityIds = Array.from(entityFreq.entries())
@@ -149,6 +216,7 @@ export async function GET(req: NextRequest) {
       writers,
       verses,
       graph,
+      frequentLemmas,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to load chapter";

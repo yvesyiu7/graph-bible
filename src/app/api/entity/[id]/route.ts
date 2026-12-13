@@ -26,7 +26,7 @@ export async function GET(
       description: string | null;
     }>(
       `MATCH (n {id: $id})
-       WHERE n:Person OR n:Place OR n:Event OR n:PeopleGroup
+       WHERE n:Person OR n:Place OR n:Event OR n:PeopleGroup OR n:Concept OR n:Lemma
        RETURN n.id AS id,
               labels(n) AS labels,
               coalesce(n.name, n.title, n.id) AS name,
@@ -60,8 +60,8 @@ export async function GET(
       slug: string | null;
     }>(
       `MATCH (n {id: $id})-[r]-(m)
-       WHERE (m:Person OR m:Place OR m:Event OR m:PeopleGroup)
-         AND type(r) <> 'MENTIONS' AND type(r) <> 'DESCRIBES' AND type(r) <> 'WROTE'
+       WHERE (m:Person OR m:Place OR m:Event OR m:PeopleGroup OR m:Concept OR m:Lemma)
+         AND NOT type(r) IN ['MENTIONS', 'DESCRIBES', 'WROTE', 'USES', 'CROSS_REF']
        RETURN type(r) AS relType,
               CASE WHEN startNode(r).id = $id THEN 'out' ELSE 'in' END AS direction,
               m.id AS nodeId,
@@ -74,10 +74,12 @@ export async function GET(
     );
 
     const occurrences = await runRead<EntityOccurrence>(
-      `MATCH (v:Verse)-[:MENTIONS|DESCRIBES]->(n {id: $id})
+      `MATCH (n {id: $id})
+       MATCH (v:Verse)-[:MENTIONS|DESCRIBES|USES]->(target)
+       WHERE target = n OR (n:Concept AND (target)-[:REALIZES]->(n))
        MATCH (c:Chapter)-[:CONTAINS]->(v)
        MATCH (b:Book)-[:CONTAINS]->(c)
-       RETURN v.id AS verseId,
+       RETURN DISTINCT v.id AS verseId,
               v.osisRef AS osisRef,
               b.osisRef AS bookOsis,
               b.title AS bookTitle,

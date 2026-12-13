@@ -241,6 +241,18 @@ export default function GraphBibleApp() {
   };
 
   const handleSelectNode = async (id: string) => {
+    const node = graph.nodes.find((item) => item.id === id);
+    if (node?.kind === "Verse" && node.subtitle) {
+      const parts = node.subtitle.split(".");
+      if (parts.length >= 3) {
+        const chapterNum = Number(parts[parts.length - 2]);
+        const book = parts.slice(0, -2).join(".");
+        if (book && chapterNum) {
+          void loadChapter(book, chapterNum, node.subtitle);
+          return;
+        }
+      }
+    }
     await fetchEntityDetail(id);
   };
 
@@ -556,6 +568,23 @@ npm run db:import`}
                   ? `${chapterData.book.titleZh} 第 ${chapterData.chapterNum} 章 · ${chapterData.book.title} ${chapterData.chapterNum}`
                   : "載入經文中..."}
               </h2>
+              {chapterData && chapterData.frequentLemmas.length > 0 && (
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
+                  <span>本章原文：</span>
+                  {chapterData.frequentLemmas.map((lemma) => (
+                    <button
+                      key={lemma.id}
+                      type="button"
+                      title={`${lemma.conceptNameZh ?? ""} ${lemma.gloss ?? ""}`.trim()}
+                      onClick={() => void handleExpandNode(lemma.id, true)}
+                      className="rounded border border-sky-200 bg-sky-50 px-1.5 py-0.5 font-medium text-sky-800 hover:bg-sky-100"
+                    >
+                      {lemma.surface}
+                      <span className="ml-1 text-[10px] text-sky-600">{lemma.count}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               {chapterData && chapterData.writers.length > 0 && (
                 <div className="mt-1 flex items-center gap-1.5 text-xs text-stone-500">
                   <span>作者：</span>
@@ -707,6 +736,39 @@ npm run db:import`}
                             })}
                           </div>
                         )}
+
+                        {(verse.topics.length > 0 || verse.lemmas.length > 0) && (
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {verse.topics.map((topic) => (
+                              <button
+                                key={`${verse.id}-topic-${topic.id}`}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  void handleExpandNode(topic.id, true);
+                                }}
+                                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${ENTITY_META.Concept.badgeClass}`}
+                              >
+                                <span className="opacity-65">概念</span>
+                                <span>{formatEntityName(topic.name, topic.nameZh, languageMode)}</span>
+                              </button>
+                            ))}
+                            {verse.lemmas.map((lemma) => (
+                              <button
+                                key={`${verse.id}-lemma-${lemma.id}`}
+                                type="button"
+                                title={lemma.gloss ?? undefined}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  void handleExpandNode(lemma.id, true);
+                                }}
+                                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${ENTITY_META.Lemma.badgeClass}`}
+                              >
+                                <span>{lemma.surface}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -748,7 +810,7 @@ npm run db:import`}
 
             {/* Legend */}
             <div className="flex items-center gap-2.5 text-[11px] text-stone-600">
-              {(["Person", "Place", "Event", "PeopleGroup"] as const).map((k) => (
+              {(["Person", "Place", "Event", "PeopleGroup", "Concept", "Lemma"] as const).map((k) => (
                 <span key={k} className="inline-flex items-center gap-1">
                   <span
                     className="h-2.5 w-2.5 rounded-full"

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSubgraphForEntityIds } from "@/lib/graph-queries";
+import { getConceptSubgraph, getSubgraphForEntityIds } from "@/lib/graph-queries";
 
 export async function GET(req: NextRequest) {
   const id = req.nextUrl.searchParams.get("id");
@@ -8,6 +8,10 @@ export async function GET(req: NextRequest) {
   }
 
   try {
+    const conceptGraph = await getConceptSubgraph(id);
+    if (conceptGraph) {
+      return NextResponse.json(conceptGraph);
+    }
     const graph = await getSubgraphForEntityIds([id], true);
     return NextResponse.json(graph);
   } catch (err) {
